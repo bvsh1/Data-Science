@@ -1,0 +1,78 @@
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #060b13;
+}
+
+.font-mono {
+    font-family: 'JetBrains Mono', monospace;
+}
+
+@keyframes pulse-attack-red {
+
+    0%,
+    100% {
+        background-color: rgba(239, 68, 68, 0.15);
+        border-color: rgba(239, 68, 68, 0.8);
+        box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+    }
+
+    50% {
+        background-color: rgba(239, 68, 68, 0.35);
+        border-color: rgba(239, 68, 68, 1);
+        box-shadow: 0 0 25px rgba(239, 68, 68, 0.5);
+    }
+}
+
+@keyframes pulse-attack-amber {
+
+    0%,
+    100% {
+        background-color: rgba(245, 158, 11, 0.15);
+        border-color: rgba(245, 158, 11, 0.8);
+        box-shadow: 0 0 15px rgba(245, 158, 11, 0.3);
+    }
+
+    50% {
+        background-color: rgba(245, 158, 11, 0.35);
+        border-color: rgba(245, 158, 11, 1);
+        box-shadow: 0 0 25px rgba(245, 158, 11, 0.5);
+    }
+}
+
+.alert-syn {
+    animation: pulse-attack-amber 1.4s infinite;
+}
+
+.alert-udp {
+    animation: pulse-attack-red 1.2s infinite;
+}
+
+.log-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.log-scroll::-webkit-scrollbar-track {
+    background: #090e17;
+}
+
+.log-scroll::-webkit-scrollbar-thumb {
+    background-color: #1e293b;
+    border-radius: 4px;
+}
+
+.tab-btn.active {
+    color: #38bdf8;
+    border-bottom: 2px solid #38bdf8;
+    background-color: rgba(56, 189, 248, 0.08);
+}
+
+.glass-card {
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(51, 65, 85, 0.5);
+}
+
+.glass-card:hover {
+    border-color: rgba(100, 116, 139, 0.6);
+}
