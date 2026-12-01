@@ -1,0 +1,2 @@
+Modelo,Accuracy,Precision macro,Recall macro,F1 macro,Recall Benigno,Recall DDoS SYN,Recall DDoS UDP,Tasa falsos positivos
+Red Neuronal (MLP),0.998463,0.994457,0.998782,0.996596,0.99992,0.997019,0.999407,8e-05

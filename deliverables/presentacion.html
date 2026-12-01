@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentación Final — Detección de DDoS en Redes IoMT y Generalización entre Dominios</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #070c16;
+            --bg-slide: #0c1322;
+            --bg-card: #131d33;
+            --bg-card-alt: #0f172a;
+            --border: rgba(56, 189, 248, 0.18);
+            --border-subtle: rgba(148, 163, 184, 0.15);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --cyan: #38bdf8;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --rose: #f43f5e;
+            --purple: #a855f7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Barra de progreso superior */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--cyan), var(--emerald));
+            transition: width 0.3s ease;
+            z-index: 100;
+        }
+
+        /* Contenedor del deck */
+        .deck-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px 24px 66px 24px;
+            position: relative;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            max-width: 1280px;
+            height: 100%;
+            max-height: 760px;
+            background: var(--bg-slide);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 36px 44px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-y: auto;
+            animation: fadeSlide 0.25s ease-out;
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Encabezados de diapositiva */
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+            gap: 16px;
+        }
+
+        .slide-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--cyan);
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+        }
+
+        .slide-title {
+            font-size: 26px;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.2;
+        }
+
+        .slide-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .slide-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 16px;
+            min-height: 0;
+        }
+
+        .slide-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: var(--text-dim);
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 10px;
+            margin-top: 12px;
+        }
+
+        /* Grids y Tarjetas */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            align-items: stretch;
+        }
+
+        .grid-asymmetric {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 22px;
+            align-items: center;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 16px 18px;
+        }
+
+        .card-accent-cyan { border-left: 4px solid var(--cyan); }
+        .card-accent-emerald { border-left: 4px solid var(--emerald); }
+        .card-accent-amber { border-left: 4px solid var(--amber); }
+        .card-accent-rose { border-left: 4px solid var(--rose); }
+        .card-accent-purple { border-left: 4px solid var(--purple); }
+
+        .card h3 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card p, .card li {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+
+        .card ul {
+            padding-left: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        /* KPIs */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .kpi-box {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 14px 16px;
+            text-align: center;
+        }
+
+        .kpi-val {
+            font-size: 24px;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 4px;
+        }
+
+        .kpi-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        /* Figuras */
+        .fig-box {
+            background: #090e1a;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-in;
+            transition: border-color 0.2s, transform 0.2s;
+            overflow: hidden;
+        }
+
+        .fig-box:hover {
+            border-color: var(--cyan);
+            transform: translateY(-2px);
+        }
+
+        .fig-box img {
+            max-width: 100%;
+            max-height: 295px;
+            object-fit: contain;
+            border-radius: 6px;
+            background: #ffffff;
+        }
+
+        .fig-box.tall img {
+            max-height: 360px;
+        }
+
+        .fig-caption {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            text-align: center;
+            line-height: 1.35;
+        }
+
+        /* Tablas */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            background: var(--bg-card-alt);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-subtle);
+        }
+
+        th {
+            background: #17233b;
+            color: var(--cyan);
+            font-weight: 700;
+            text-align: left;
+            padding: 8px 10px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        td {
+            padding: 7px 10px;
+            border-top: 1px solid var(--border-subtle);
+            color: #e2e8f0;
+        }
+
+        tr.highlight-row {
+            background: rgba(16, 185, 129, 0.12);
+            font-weight: 600;
+        }
+
+        tr.highlight-purple {
+            background: rgba(168, 85, 247, 0.14);
+            font-weight: 600;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 10.5px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .badge-green { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+        .badge-red { background: rgba(244, 63, 94, 0.18); color: #fb7185; }
+        .badge-amber { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+        .badge-cyan { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
+        .badge-purple { background: rgba(168, 85, 247, 0.18); color: #c084fc; }
+
+        /* Portada */
+        .cover-slide {
+            background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.14), transparent 45%),
+                        radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.10), transparent 45%),
+                        var(--bg-slide);
+            justify-content: center;
+            text-align: center;
+            align-items: center;
+        }
+
+        .cover-title {
+            font-size: 40px;
+            font-weight: 800;
+            line-height: 1.18;
+            max-width: 920px;
+            background: linear-gradient(135deg, #ffffff 30%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 16px 0;
+        }
+
+        .cover-meta {
+            font-size: 15px;
+            color: var(--text-muted);
+            max-width: 780px;
+            line-height: 1.6;
+        }
+
+        .authors-box {
+            margin-top: 28px;
+            padding: 14px 28px;
+            background: rgba(19, 29, 51, 0.8);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 14px;
+            color: #e2e8f0;
+        }
+
+        /* Controles inferiores */
+        .controls-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 54px;
+            background: rgba(7, 12, 22, 0.94);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 90;
+        }
+
+        .ctrl-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:hover:not(:disabled) {
+            border-color: var(--cyan);
+            color: var(--cyan);
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        .btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .slide-counter {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--text-muted);
+            min-width: 68px;
+            text-align: center;
+        }
+
+        /* Modal de Zoom e Índice */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 7, 15, 0.92);
+            backdrop-filter: blur(6px);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 28px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-content {
+            max-width: 92vw;
+            max-height: 90vh;
+            background: var(--bg-slide);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-content img {
+            max-width: 100%;
+            max-height: 76vh;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #ffffff;
+        }
+
+        .index-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 12px;
+            max-width: 1080px;
+            width: 100%;
+            max-height: 78vh;
+            overflow-y: auto;
+            padding: 6px;
+        }
+
+        .index-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-align: left;
+        }
+
+        .index-item:hover, .index-item.current {
+            border-color: var(--cyan);
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        /* Impresión / Exportación a PDF */
+        @media print {
+            @page { size: landscape; margin: 0; }
+            body { background: var(--bg-slide); overflow: visible; height: auto; }
+            .progress-bar, .controls-bar, .modal-overlay { display: none !important; }
+            .deck-container { display: block; padding: 0; }
+            .slide {
+                display: flex !important;
+                page-break-after: always;
+                break-after: page;
+                max-width: none;
+                max-height: none;
+                height: 100vh;
+                border: none;
+                border-radius: 0;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="deck-container">
+
+        <!-- =============================================================== -->
+        <!-- SLIDE 1: PORTADA                                                -->
+        <!-- =============================================================== -->
+        <section class="slide cover-slide active" data-title="Portada">
+            <span class="slide-tag">CIT3620 · Data Science · Universidad Diego Portales · 2026-2</span>
+            <h1 class="cover-title">Detección de Ataques DDoS en Redes IoMT y Generalización entre Dominios de Red</h1>
+            <p class="cover-meta">
+                Estudio integral bajo metodología <strong>CRISP-DM</strong> sobre detección temprana de ataques DDoS en entornos médicos conectados (<strong>CICIoMT2024</strong>) y transferencia hacia redes tradicionales (<strong>CIC-DDoS2019</strong>).
+            </p>
+            <div class="authors-box">
+                <strong>Integrantes:</strong> Nicolás Cerda &middot; Juan José Cortés &middot; Sebastián Navarrete &middot; Javiera Sepúlveda
+            </div>
+            <div style="margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+                <span class="badge badge-cyan">6 Notebooks CRISP-DM</span>
+                <span class="badge badge-green">5 Clases (Benigno, SYN, UDP, MQTT, ICMP)</span>
+                <span class="badge badge-purple">Árboles, Boosting y Red Neuronal MLP</span>
+                <span class="badge badge-amber">18 Figuras Oficiales</span>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SLIDE 2: PROBLEMA, PREGUNTA GUÍA Y OBJETIVOS                    -->
+        <!-- =============================================================== -->
+        <section class="slide" data-title="Problema y Objetivos">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag">Comprensión del Negocio · CRISP-DM</span>
+                    <h2 class="slide-title">Problema, Desafíos de Dominio y Pregunta Guía</h2>
+                    <p class="slide-subtitle">Protección de telemetría clínica en redes médicas IoMT frente a ataques de denegación de servicio</p>
+                </div>
+            </div>
+            <div class="slide-body">
+                <div class="card card-accent-cyan">
+                    <h3>Pregunta Guía de la Investigación</h3>
+                    <p style="font-size: 15px; color: #ffffff;">
+                        <em>&ldquo;¿Cuánto rinde un detector de ataques DDoS fuera de su red de origen, y qué variables del tráfico se mantienen estables entre dominios?&rdquo;</em>
+                    </p>
+                </div>
+                <div class="grid-2">
+                    <div class="card card-accent-rose">
+                        <h3>Desafíos al Desplegar en Otra Red</h3>
+                        <ul>
+                            <li><strong>Contexto Crítico (IoMT):</strong> Bombas de infusión y monitores dependen de la red; un ataque DDoS corta la telemetría de pacientes.</li>
+                            <li><strong>Domain Shift:</strong> Cambian la distribución de longitudes, tasas y extractores de características entre captura IoMT y red tradicional.</li>
+                            <li><strong>Concept Drift:</strong> Cambia la firma de los ataques según el protocolo, día o variante no vista (ej. MQTT Publish Flood).</li>
+                        </ul>
+                    </div>
+                    <div class="card card-accent-emerald">
+                        <h3>Objetivos Específicos</h3>
+                        <ul>
+                            <li><strong>1. Homologación:</strong> Alinear variables entre <span class="mono">CICIoMT2024</span> y <span class="mono">CIC-DDoS2019</span>.</li>
+                            <li><strong>2. Modelado:</strong> Entrenar clasificadores binarios y multiclase (Lineales, Árboles, Boosting y MLP).</li>
+                            <li><strong>3. Línea Base y Degradación:</strong> Medir rendimiento intradominio vs dominio cruzado.</li>
+                            <li><strong>4. Estabilidad y Ataques No Vistos:</strong> Identificar variables robustas (<span class="mono">KS / PSI</span>) y evaluar ante variantes nuevas.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>NIDS Multidominio &amp; IoMT · CIT3620</span>
+                <span>Diapositiva 2 de 14</span>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SLIDE 3: DATASETS Y DISEÑO EXPERIMENTAL                         -->
+        <!-- =============================================================== -->
+        <section class="slide" data-title="Datasets y Diseño Experimental">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag">Comprensión de los Datos</span>
+                    <h2 class="slide-title">Datasets y Diseño de Partición (Etapa III · 5 Clases)</h2>
+                    <p class="slide-subtitle">Evaluación estricta con prueba oficial separada por captura para evitar fuga de datos</p>
+                </div>
+            </div>
+            <div class="slide-body">
+                <div class="kpi-row">
+                    <div class="kpi-box">
+                        <div class="kpi-val" style="color: var(--cyan);">660,724</div>
+                        <div class="kpi-label">Flujos Entrenamiento (80%)</div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="kpi-val" style="color: var(--emerald);">165,181</div>
+                        <div class="kpi-label">Flujos Validación (20%)</div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="kpi-val" style="color: var(--amber);">624,074</div>
+                        <div class="kpi-label">Prueba Oficial Separada</div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="kpi-val" style="color: var(--purple);">35</div>
+                        <div class="kpi-label">Variables Seleccionadas</div>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>Clases en CICIoMT2024 (Dominio IoMT)</h3>
+                        <table>
+                            <thead>
+                                <tr><th>Clase</th><th>Tipo de Tráfico</th><th>Etapa</th><th>En CIC-DDoS2019</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><span class="mono">0</span></td><td>Benigno</td><td>Pres. 2</td><td><span class="badge badge-green">Sí</span></td></tr>
+                                <tr><td><span class="mono">1</span></td><td>DDoS SYN</td><td>Pres. 2</td><td><span class="badge badge-green">Sí</span></td></tr>
+                                <tr><td><span class="mono">2</span></td><td>DDoS UDP</td><td>Pres. 2</td><td><span class="badge badge-green">Sí</span></td></tr>
+                                <tr><td><span class="mono">3</span></td><td>DDoS MQTT Publish Flood</td><td>Etapa III</td><td><span class="badge badge-red">No</span></td></tr>
+                                <tr><td><span class="mono">4</span></td><td>DDoS ICMP Flood</td><td>Etapa III</td><td><span class="badge badge-red">No</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card card-accent-amber">
+                        <h3>Rigor Metodológico de la Partición</h3>
+                        <ul>
+                            <li><strong>Captura Independiente:</strong> La prueba oficial (<span class="mono">test</span>) proviene de archivos <span class="mono">_test.pcap</span> distintos a los de entrenamiento, midiendo generalización real entre sesiones.</li>
+                            <li><strong>Evaluación Cruzada:</strong> Se realiza sobre las 3 clases comunes (<span class="mono">0, 1, 2</span>) entre <em>CICIoMT2024</em> y <em>CIC-DDoS2019</em>.</li>
+                            <li><strong>Control de Fugas:</strong> Se descartó mezclar <span class="mono">train+test</span> al azar (80/20 global), ya que memorizaba artefactos de la captura.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>Notebook 01 &amp; 02 · src/data_loader.py</span>
+                <span>Diapositiva 3 de 14</span>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SLIDE 4: NOTEBOOK 01 - EDA Y CORRELACIÓN                        -->
+        <!-- =============================================================== -->
+        <section class="slide" data-title="Notebook 01: EDA y Correlación">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag">Notebook 01 · Análisis Exploratorio y Limpieza</span>
+                    <h2 class="slide-title">Distribución de Clases y Reducción de Colinealidad</h2>
+                    <p class="slide-subtitle">Desbalance natural del tráfico y depuración de variables redundantes (&gt; 0.98 correlación)</p>
+                </div>
+            </div>
+            <div class="slide-body">
+                <div class="grid-2">
+                    <div class="fig-box tall" onclick="openZoom('deliverables/figuras/01_fig01.png', '01_fig01 · Distribución de Clases (Train / Val / Test)')">
+                        <img src="figuras/01_fig01.png" alt="Distribución de clases">
+                        <div class="fig-caption"><strong>Fig 01.01:</strong> Desbalance marcado entre tráfico benigno y ataques masivos en las particiones Train, Val y Test oficial.</div>
+                    </div>
+                    <div class="fig-box tall" onclick="openZoom('deliverables/figuras/01_fig04.png', '01_fig04 · Matriz de Correlación de Pearson')">
+                        <img src="figuras/01_fig04.png" alt="Matriz de correlación">
+                        <div class="fig-caption"><strong>Fig 01.04:</strong> Matriz de correlación absoluta. Se eliminaron variables colineales como <span class="mono">Srate</span> (con <span class="mono">Rate</span>) y redundancias de protocolo.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>Notebook 01 · 01_eda_and_cleaning.ipynb (clic en figura para ampliar)</span>
+                <span>Diapositiva 4 de 14</span>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SLIDE 5: NOTEBOOK 01 - FIRMAS ESTRUCTURALES                     -->
+        <!-- =============================================================== -->
+        <section class="slide" data-title="Notebook 01: Firmas de Ataque">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag">Notebook 01 · Hallazgos Estructurales</span>
+                    <h2 class="slide-title">Firmas de Protocolo, Banderas TCP y Morfología de Paquetes</h2>
+                    <p class="slide-subtitle">Por qué los ataques DDoS en IoMT presentan patrones altamente separables dentro del mismo dominio</p>
+                </div>
+            </div>
+            <div class="slide-body">
+                <div class="grid-2">
+                    <div class="fig-box tall" onclick="openZoom('deliverables/figuras/01_fig02.png', '01_fig02 · Banderas TCP y Protocolos por Clase')">
+                        <img src="figuras/01_fig02.png" alt="Banderas TCP y protocolos">
+                        <div class="fig-caption"><strong>Fig 01.02:</strong> DDoS UDP opera 100% sobre UDP con banderas TCP nulas; DDoS SYN presenta 100% TCP y alta activación de <span class="mono">syn_flag_number</span>.</div>
+                    </div>
+                    <div class="fig-box tall" onclick="openZoom('deliverables/figuras/01_fig03.png', '01_fig03 · Distribución de Variables Clave por Clase')">
+                        <img src="figuras/01_fig03.png" alt="Distribución de variables clave">
+                        <div class="fig-caption"><strong>Fig 01.03:</strong> Distribuciones <span class="mono">log(1+x)</span> de tamaño y varianza: los ataques generan tramas sintéticas fijas (~50B–54B) con varianza casi nula.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>Notebook 01 · 01_eda_and_cleaning.ipynb</span>
+                <span>Diapositiva 5 de 14</span>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SLIDE 6: NOTEBOOK 02 - INGENIERÍA DE CARACTERÍSTICAS            -->
+        <!-- =============================================================== -->
+        <section class="slide" data-title="Notebook 02: Preprocesamiento y FE">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag">Notebook 02 · Preparación de Datos</span>
+                    <h2 class="slide-title">Preprocesamiento y Poder Discriminante Individual</h2>
+                    <p class="slide-subtitle">Selección de 35 variables numéricas, imputación robusta y pesos de clase balanceados</p>
+                </div>
+            </div>
+            <div class="slide-body">
+                <div class="grid-asymmetric">
+                    <div class="fig-box tall" onclick="openZoom('deliverables/figuras/02_fig01.png', '02_fig01 · Poder Discriminante Individual')">
+                        <img src="figuras/02_fig01.png" alt="Poder discriminante individual">
+                        <div class="fig-caption"><strong>Fig 02.01:</strong> Exactitud balanceada usando un árbol de profundidad 2 por cada variable individualmente.</div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 14px;">
+                        <div class="card card-accent-cyan">
+                            <h3>Variables Líderes en IoMT</h3>
+                            <p><span class="mono">AVG</span> (<strong>99.26%</strong>), <span class="mono">Tot size</span> (<strong>99.15%</strong>), <span class="mono">Max</span> (<strong>98.61%</strong>), <span class="mono">Tot sum</span> (<strong>98.04%</strong>) y <span class="mono">Min</span> (<strong>97.56%</strong>) separan casi por sí solas el tráfico dentro de IoMT.</p>
+                        </div>
+                        <div class="card card-accent-amber">
+                            <h3>Riesgo de Atajos (Shortcuts)</h3>
+                            <p>Esta alta separabilidad por tamaño de trama funciona excelente en la misma captura, pero crea dependencia de longitudes específicas del extractor de flujo cuando se cambia de red.</p>
+                        </div>
+                        <div class="card card-accent-emerald">
+                            <h3>Pipeline Diferenciado</h3>
+                            <p>Imputación por mediana sin fuga (ajustada solo en <span class="mono">train</span>). Para modelos lineales y MLP se añade compresión <span class="mono">sign(x)·log1p(|x|)</span> y <span class="mono">StandardScaler</span>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>Notebook 02 · 02_preprocessing_fe.ipynb</span>
+                <span>Diapositiva 6 de 14</span>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SLIDE 7: NOTEBOOK 03 - LÍNEA BASE Y SESGO V1 vs V2               -->
+        <!-- =============================================================== -->
+        <section class="slide" data-title="Notebook 03: Línea Base y Sesgo V1 vs V2">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag">Notebook 03 · Modelado Línea Base</span>
+                    <h2 class="slide-title">Sesgo por Omisión de Variantes (Escenario V1 vs V2 vs V3)</h2>
+                    <p class="slide-subtitle">Impacto crítico de no incluir todas las familias de ataques durante el entrenamiento</p>
+                </div>
+            </div>
+            <div class="slide-body">
+                <div class="grid-3">
+                    <div class="fig-box" onclick="openZoom('deliverables/figuras/03_fig01.png', '03_fig01 · Matriz de Confusión Binaria (V1 vs V2)')">
+                        <img src="figuras/03_fig01.png" alt="Matriz V1 vs V2">
+                        <div class="fig-caption"><strong>Fig 03.01:</strong> Entrenar solo con SYN (V1) hace colapsar el recall ante UDP/ICMP (414k ataques perdidos).</div>
+                    </div>
+                    <div class="fig-box" onclick="openZoom('deliverables/figuras/03_fig02.png', '03_fig02 · Matriz Multiclase Línea Base')">
+                        <img src="figuras/03_fig02.png" alt="Matriz multiclase línea base">
+                        <div class="fig-caption"><strong>Fig 03.02:</strong> Desempeño de Regresión Logística y Árbol de Decisión al incorporar las clases de ataque.</div>
+                    </div>
+                    <div class="fig-box" onclick="openZoom('deliverables/figuras/03_fig03.png', '03_fig03 · Variables del Árbol Multiclase')">
+                        <img src="figuras/03_fig03.png" alt="Importancia árbol multiclase">
+                        <div class="fig-caption"><strong>Fig 03.03:</strong> El árbol simple concentra casi el 98.5% de sus decisiones en solo dos variables (<span class="mono">Tot size</span> y <span class="mono">syn_flag</span>).</div>
+                    </div>
+                </div>
+                <div class="card card-accent-rose">
+                    <h3>Lección de Ciencia de Datos (Escenario V1 &rarr; V3 en Prueba Oficial)</h3>
+                    <p>En detección binaria sobre la prueba oficial (5 clases), un Árbol entrenado solo con <strong>Benigno + SYN (V1)</strong> obtiene F1 Macro de apenas <span class="badge badge-red">0.3034</span> (<strong>414,589 ataques no detectados</strong>). Al incluir todas las variantes conocidas <strong>(V3)</strong>, el F1 Macro asciende a <span class="badge badge-green">0.9432</span> en Árbol y <span class="badge badge-green">0.9499</span> en Regresión Logística.</p>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>Notebook 03 · 03_baseline_models.ipynb</span>
+                <span>Diapositiva 7 de 14</span>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SLIDE 8: NOTEBOOK 04 - MODELOS FINALES Y BENCHMARKS             -->
+        <!-- =============================================================== -->
+        <section class="slide" data-title="Notebook 04: Modelos Finales">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag">Notebook 04 · Ensambles y Modelo Final</span>
+                    <h2 class="slide-title">Comparativa en Prueba Oficial (624,074 Flujos · 5 Clases)</h2>
+                    <p class="slide-subtitle">LightGBM lidera tanto en tarea binaria como multiclase con cero falsas alarmas</p>
+                </div>
+            </div>
+            <div class="slide-body">
+                <div class="grid-2">
+                    <div class="fig-box" onclick="openZoom('deliverables/figuras/04_fig01.png', '04_fig01 · Comparativa F1 Macro Prueba Oficial')">
+                        <img src="figuras/04_fig01.png" alt="Comparativa F1 Macro">
+                        <div class="fig-caption"><strong>Fig 04.01:</strong> Comparativa de F1 Macro entre línea base y ensambles optimizados en prueba oficial.</div>
+                    </div>
+                    <div class="fig-box" onclick="openZoom('deliverables/figuras/04_fig02.png', '04_fig02 · Matriz de Confusión LightGBM')">
+                        <img src="figuras/04_fig02.png" alt="Matriz confusión LightGBM">
+                        <div class="fig-caption"><strong>Fig 04.02:</strong> Matriz de confusión del modelo ganador (LightGBM): 100% precisión en tráfico benigno.</div>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Modelo (Prueba Oficial Multiclase)</th>
+                            <th>Accuracy</th>
+                            <th>F1 Macro</th>
+                            <th>Recall Benigno</th>
+                            <th>Recall SYN</th>
+                            <th>Recall UDP</th>
+                            <th>Recall MQTT</th>
+                            <th>Recall ICMP</th>
+                            <th>Tasa FP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Regresión Logística</td><td class="mono">0.9927</td><td class="mono">0.9284</td><td class="mono">0.9996</td><td class="mono">0.9971</td><td class="mono">0.9995</td><td class="mono">0.5417</td><td class="mono">0.9997</td><td class="mono">0.0004</td></tr>
+                        <tr><td>Árbol de Decisión</td><td class="mono">0.9847</td><td class="mono">0.8124</td><td class="mono">0.9924</td><td class="mono">0.9944</td><td class="mono">0.9967</td><td class="mono">0.1043</td><td class="mono">0.9996</td><td class="mono">0.0076</td></tr>
+                        <tr><td>Random Forest</td><td class="mono">0.9879</td><td class="mono">0.8435</td><td class="mono">1.0000</td><td class="mono">0.9968</td><td class="mono">0.9995</td><td class="mono">0.1850</td><td class="mono">0.9997</td><td class="mono">0.0000</td></tr>
+                        <tr class="highlight-row"><td>LightGBM (Modelo Final)</td><td class="mono">0.9936</td><td class="mono">0.9393</td><td class="mono">1.0000</td><td class="mono">0.9971</td><td class="mono">0.9995</td><td class="mono">0.6017</td><td class="mono">0.9997</td><td class="mono">0.0000</td></tr>
+                        <tr><td>XGBoost</td><td class="mono">0.9918</td><td class="mono">0.9150</td><td class="mono">1.0000</td><td class="mono">0.9967</td><td class="mono">0.9996</td><td class="mono">0.4758</td><td class="mono">0.9997</td><td class="mono">0.0000</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="slide-footer">
+                <span>Notebook 04 · 04_final_models_eval.ipynb · Binaria LightGBM: F1 Macro 0.9874, 0 falsas alarmas</span>
+                <span>Diapositiva 8 de 14</span>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SLIDE 9: NOTEBOOK 04 - EXPLICABILIDAD Y ESTABILIDAD             -->
+        <!-- =============================================================== -->
+        <section class="slide" data-title="Notebook 04: Explicabilidad y Estabilidad">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag">Notebook 04 · Robustez y Deriva</span>
+                    <h2 class="slide-title">Importancia por Permutación y Estabilidad Temporal (KS / PSI)</h2>
+                    <p class="slide-subtitle">Qué variables impulsan la predicción y cuáles sufren cambio de distribución entre capturas</p>
+                </div>
+            </div>
+            <div class="slide-body">
+                <div class="grid-2">
+                    <div class="fig-box tall" onclick="openZoom('deliverables/figuras/04_fig03.png', '04_fig03 · Importancia por Permutación (LightGBM)')">
+                        <img src="figuras/04_fig03.png" alt="Importancia por permutación">
+                        <div class="fig-caption"><strong>Fig 04.03:</strong> <span class="mono">Variance</span> y <span class="mono">Rate</span> lideran el impacto en F1 Macro, reflejando la regularidad artificial de ráfagas DDoS.</div>
+                    </div>
+                    <div class="fig-box tall" onclick="openZoom('deliverables/figuras/04_fig04.png', '04_fig04 · Importancia vs Estabilidad KS Medio')">
+                        <img src="figuras/04_fig04.png" alt="Estabilidad KS vs Importancia">
+                        <div class="fig-caption"><strong>Fig 04.04:</strong> Contraste entre poder predictivo y deriva temporal (<span class="mono">KS medio</span>). Las variables de tasa y tamaño presentan alta deriva.</div>
+                    </div>
+                </div>
+                <div class="card card-accent-amber">
+                    <h3>Diagnóstico de Estabilidad en IoMT (<span class="mono">robustez_variables_estables.csv</span>)</h3>
+                    <p>Las variables más estables entre capturas son <strong>proporción TCP/UDP y banderas FIN, CWR, ECE</strong> (<span class="mono">KS &lt; 0.04</span>). Por el contrario, <span class="mono">Rate</span> (<span class="mono">KS = 0.306</span>, <span class="mono">PSI = 0.976</span>) y <span class="mono">ack_flag_number</span> (<span class="mono">KS = 0.204</span>) cambian fuertemente entre sesiones. Al retirar variables inestables se mantiene alta robustez en las clases principales, aunque cae la sensibilidad en <span class="mono">DDoS MQTT</span>.</p>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>Notebook 04 · Secciones 4 y 5</span>
+                <span>Diapositiva 9 de 14</span>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SLIDE 10: NOTEBOOK 04 - HOMOLOGACIÓN Y ABLACIÓN                 -->
+        <!-- =============================================================== -->
+        <section class="slide" data-title="Notebook 04: Homologación y Ablación">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag">Notebook 04 · Contribución Central</span>
+                    <h2 class="slide-title">Homologación de Extractores y Estudio de Ablación</h2>
+                    <p class="slide-subtitle">Corrección sistemática de discrepancias entre extractores (CICFlowMeter vs CICIoMT2024)</p>
+                </div>
+            </div>
+            <div class="slide-body">
+                <div class="grid-asymmetric">
+                    <div class="fig-box tall" onclick="openZoom('deliverables/figuras/04_fig05.png', '04_fig05 · Estudio de Ablación de la Homologación')">
+                        <img src="figuras/04_fig05.png" alt="Estudio de ablación">
+                        <div class="fig-caption"><strong>Fig 04.05:</strong> Evolución del F1 Macro promedio (Mismo Dominio vs Cruzado) en las 5 variantes de ablación (A &rarr; E).</div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <div class="card card-accent-cyan">
+                            <h3>Variantes de Ablación Evaluadas</h3>
+                            <ul>
+                                <li><strong>A. Original:</strong> F1 cruzado promedio <span class="mono">0.2452</span>.</li>
+                                <li><strong>B. Longitud alineada (+34B):</strong> Sube a <span class="mono">0.3985</span>.</li>
+                                <li><strong>C. B sin SYN/ACK corruptos:</strong> Alcanza el máximo cruzado de <span class="badge badge-green">0.4797</span> (+95% relativo).</li>
+                                <li><strong>D. C sin tasa (<span class="mono">Rate</span>):</strong> <span class="mono">0.4495</span>.</li>
+                                <li><strong>E. C + normalización z-score:</strong> <span class="mono">0.3360</span> (normalizar por dominio destruye magnitudes útiles).</li>
+                            </ul>
+                        </div>
+                        <div class="card card-accent-emerald">
+                            <h3>Conclusión de la Ablación</h3>
+                            <p>Alinear cabeceras y excluir banderas incompatibles entre extractores casi duplica el F1 cruzado sin sacrificar el mismo dominio (<span class="mono">0.9870</span>).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>Notebook 04 · ablacion_homologacion.csv</span>
+                <span>Diapositiva 10 de 14</span>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SLIDE 11: NOTEBOOK 04 - GENERALIZACIÓN CRUZADA                  -->
+        <!-- =============================================================== -->
+        <section class="slide" data-title="Notebook 04: Generalización Cruzada">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag">Notebook 04 · Transferencia entre Redes</span>
+                    <h2 class="slide-title">Degradación Cruzada: IoMT &harr; Red Tradicional</h2>
+                    <p class="slide-subtitle">Cuantificación de la pérdida de desempeño al cruzar dominios sobre clases comunes (Benigno, SYN, UDP)</p>
+                </div>
+            </div>
+            <div class="slide-body">
+                <div class="grid-3">
+                    <div class="fig-box" onclick="openZoom('deliverables/figuras/04_fig06.png', '04_fig06 · Degradación Cruzada')">
+                        <img src="figuras/04_fig06.png" alt="Degradación cruzada">
+                        <div class="fig-caption"><strong>Fig 04.06:</strong> Caída de F1 Macro: <span class="mono">-36.4%</span> (IoMT &rarr; Trad) y <span class="mono">-63.5%</span> (Trad &rarr; IoMT) en binaria.</div>
+                    </div>
+                    <div class="fig-box" onclick="openZoom('deliverables/figuras/04_fig07.png', '04_fig07 · Matrices de Confusión Cruzadas')">
+                        <img src="figuras/04_fig07.png" alt="Matrices de confusión cruzadas">
+                        <div class="fig-caption"><strong>Fig 04.07:</strong> El modelo tradicional falla masivamente ante DDoS UDP en IoMT (<strong>Recall UDP = 3.2%</strong>).</div>
+                    </div>
+                    <div class="fig-box" onclick="openZoom('deliverables/figuras/04_fig08.png', '04_fig08 · Cambio de Distribución KS entre Dominios')">
+                        <img src="figuras/04_fig08.png" alt="Cambio distribución entre dominios">
+                        <div class="fig-caption"><strong>Fig 04.08:</strong> <span class="mono">long_min/media/max</span> y <span class="mono">tasa_paquetes</span> presentan <span class="mono">KS &gt; 0.67</span> entre redes.</div>
+                    </div>
+                </div>
+                <div class="card card-accent-rose">
+                    <h3>Hallazgo Principal de Generalización</h3>
+                    <p>Un detector con <strong>F1 Macro &gt; 0.99</strong> en su dominio pierde entre un tercio y dos tercios de su desempeño al desplegarse en otra red (<span class="mono">IoMT &rarr; Tradicional</span> cae a <span class="mono">0.599</span> binaria / <span class="mono">0.424</span> multiclase; <span class="mono">Tradicional &rarr; IoMT</span> cae a <span class="mono">0.362</span> binaria / <span class="mono">0.376</span> multiclase) debido al desplazamiento de distribución de los extractores y tasas.</p>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>Notebook 04 · generalizacion_cruzada.csv &amp; degradacion_cruzada.csv</span>
+                <span>Diapositiva 11 de 14</span>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SLIDE 12: NOTEBOOK 05 - RED NEURONAL (MLP)                      -->
+        <!-- =============================================================== -->
+        <section class="slide" data-title="Notebook 05: Red Neuronal MLP">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag">Notebook 05 · Clasificador No Basado en Árboles</span>
+                    <h2 class="slide-title">Red Neuronal (Perceptrón Multicapa - MLP) vs Árboles</h2>
+                    <p class="slide-subtitle">Arquitectura densa (128, 64) con activación ReLU, regularización L2 y escalado StandardScaler</p>
+                </div>
+            </div>
+            <div class="slide-body">
+                <div class="grid-2">
+                    <div class="fig-box" onclick="openZoom('deliverables/figuras/05_fig01.png', '05_fig01 · Matriz de Confusión Red Neuronal MLP')">
+                        <img src="figuras/05_fig01.png" alt="Matriz confusión MLP">
+                        <div class="fig-caption"><strong>Fig 05.01:</strong> Desempeño de la MLP en prueba oficial: 99.99% Recall Benigno, 99.70% SYN y 99.94% UDP.</div>
+                    </div>
+                    <div class="fig-box" onclick="openZoom('deliverables/figuras/05_fig02.png', '05_fig02 · Comparativa Árboles vs Red Neuronal MLP')">
+                        <img src="figuras/05_fig02.png" alt="Comparativa Árboles vs MLP">
+                        <div class="fig-caption"><strong>Fig 05.02:</strong> La MLP (0.9966) supera a Regresión Logística (0.9968 prox) y Árbol base, quedando cerca de LightGBM/XGBoost.</div>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>Modelo (Comparativa 3 Clases · Notebook 05)</th><th>Accuracy</th><th>F1 Macro</th><th>Recall Benigno</th><th>Recall SYN</th><th>Recall UDP</th><th>Tasa FP</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Árbol de Decisión</td><td class="mono">0.9983</td><td class="mono">0.9963</td><td class="mono">0.9997</td><td class="mono">0.9968</td><td class="mono">0.9994</td><td class="mono">0.00027</td></tr>
+                        <tr class="highlight-purple"><td>Red Neuronal (MLP · 128x64 ReLU)</td><td class="mono">0.9985</td><td class="mono">0.9966</td><td class="mono">0.9999</td><td class="mono">0.9970</td><td class="mono">0.9994</td><td class="mono">0.00008</td></tr>
+                        <tr><td>Random Forest</td><td class="mono">0.9985</td><td class="mono">0.9968</td><td class="mono">1.0000</td><td class="mono">0.9970</td><td class="mono">0.9995</td><td class="mono">0.00000</td></tr>
+                        <tr class="highlight-row"><td>LightGBM / XGBoost</td><td class="mono">0.9988</td><td class="mono">0.9974</td><td class="mono">1.0000</td><td class="mono">0.9976</td><td class="mono">0.9996</td><td class="mono">0.00000</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="slide-footer">
+                <span>Notebook 05 · 05_neural_network_mlp.ipynb · Confirma que el límite está en los datos, no en el algoritmo</span>
+                <span>Diapositiva 12 de 14</span>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SLIDE 13: NOTEBOOK 06 - DUPLICADOS Y ATAQUES NO VISTOS          -->
+        <!-- =============================================================== -->
+        <section class="slide" data-title="Notebook 06: Duplicados y Ataque No Visto">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag">Notebook 06 · Auditoría de Validación y Nuevas Amenazas</span>
+                    <h2 class="slide-title">Revisión de Filas Repetidas y Ataques No Vistos (MQTT &amp; ICMP)</h2>
+                    <p class="slide-subtitle">Comprobación de integridad sin duplicados y capacidad de detección ante familias nuevas</p>
+                </div>
+            </div>
+            <div class="slide-body">
+                <div class="grid-2">
+                    <div class="card card-accent-cyan">
+                        <h3>1. Auditoría de Filas Repetidas (<span class="mono">validacion_sin_repetidas.csv</span>)</h3>
+                        <p style="margin-bottom: 10px;">El <strong>11.9%</strong> de la prueba oficial tenía vectores idénticos al entrenamiento (concentrados en ICMP 30.2% y SYN 8.1%). Al eliminarlos:</p>
+                        <table>
+                            <thead>
+                                <tr><th>Evaluación Prueba Oficial</th><th>Accuracy</th><th>F1 Macro</th><th>No Detectados</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Completa (con repetidas)</td><td class="mono">0.9980</td><td class="mono">0.9912</td><td class="mono">1,258</td></tr>
+                                <tr class="highlight-row"><td>Sin filas repetidas</td><td class="mono">0.9977</td><td class="mono">0.9912</td><td class="mono">1,258</td></tr>
+                            </tbody>
+                        </table>
+                        <p style="margin-top: 8px; font-size: 12px; color: var(--emerald);"><strong>Resultado:</strong> El rendimiento real no depende de filas memorizadas.</p>
+                    </div>
+                    <div class="card card-accent-amber">
+                        <h3>2. Ataques No Vistos: Sin vs Con Reentrenamiento</h3>
+                        <table>
+                            <thead>
+                                <tr><th>Ataque Nuevo</th><th>Sin Reentrenar</th><th>Con Reentrenamiento</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>DDoS ICMP</strong></td>
+                                    <td><span class="badge badge-green">99.77%</span> (se parece a ráfagas vistas)</td>
+                                    <td><span class="badge badge-green">99.98%</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>DDoS MQTT</strong></td>
+                                    <td><span class="badge badge-red">0.31%</span> (99.6% va a Benigno)</td>
+                                    <td><span class="badge badge-green">89.12%</span> (F1 sube a 0.991)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p style="margin-top: 10px; font-size: 12px;">
+                            <strong>Hallazgo clave:</strong> Un ataque de capa de aplicación como <strong>MQTT Publish Flood</strong> imita paquetes TCP legítimos; sin ejemplos previos en entrenamiento, pasa casi desapercibido.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>Notebook 06 · 06_revision_y_ataque_no_visto.ipynb</span>
+                <span>Diapositiva 13 de 14</span>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SLIDE 14: CONCLUSIONES Y CIERRE                                 -->
+        <!-- =============================================================== -->
+        <section class="slide" data-title="Conclusiones y Demo SOC">
+            <div class="slide-header">
+                <div>
+                    <span class="slide-tag">Cierre y Síntesis Ejecutiva</span>
+                    <h2 class="slide-title">Conclusiones Clave y Aplicación Operativa</h2>
+                    <p class="slide-subtitle">Respuestas a la pregunta guía y artefactos entregables del proyecto</p>
+                </div>
+            </div>
+            <div class="slide-body">
+                <div class="grid-2">
+                    <div class="card card-accent-emerald">
+                        <h3>Respuestas a la Pregunta Guía</h3>
+                        <ul>
+                            <li><strong>Rendimiento Intradominio:</strong> Excelente. LightGBM logra <span class="mono">F1 Macro = 0.9874</span> (binaria) y <span class="mono">0.9393</span> (multiclase 5 clases) con <strong>0 falsas alarmas</strong>, superando a línea base y compitiendo con MLP (<span class="mono">0.9966</span>).</li>
+                            <li><strong>Rendimiento Fuera de Origen:</strong> Cae entre <strong>36% y 63.5%</strong> por <em>domain shift</em> en tasas y longitudes de paquete. La homologación de extractores (+34B y filtrado SYN/ACK) duplica el F1 cruzado (<span class="mono">0.245 &rarr; 0.480</span>).</li>
+                            <li><strong>Variables Estables:</strong> Proporciones de protocolo TCP/UDP y banderas FIN, CWR y ECE mantienen baja deriva; <span class="mono">Rate</span> y longitudes requieren calibración por dominio.</li>
+                        </ul>
+                    </div>
+                    <div class="card card-accent-cyan">
+                        <h3>Entregables e Integración Tecnológica</h3>
+                        <ul>
+                            <li><strong>Pipeline Reproducible:</strong> Módulos en <span class="mono">src/</span> y notebooks <span class="mono">01</span> al <span class="mono">06</span> con partición oficial separada por captura.</li>
+                            <li><strong>Dashboard Interactivo SOC:</strong> Aplicación web modular (<span class="mono">app/app.html</span>) con simulador de telemetría en tiempo real, inferencia de 6 escenarios (incluyendo MLP), comparativas y galería completa.</li>
+                            <li><strong>Trabajo Futuro:</strong> Adaptación de dominio no supervisada para ataques de aplicación (MQTT) y monitoreo continuo de deriva (<span class="mono">PSI / KS</span>) en producción hospitalaria.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 8px;">
+                    <a href="../app/app.html" class="btn" style="padding: 10px 22px; font-size: 14px; border-color: var(--cyan); color: var(--cyan);">
+                        Abrir Dashboard Interactivo SOC (app/app.html) &rarr;
+                    </a>
+                </div>
+            </div>
+            <div class="slide-footer">
+                <span>Proyecto Data Science CIT3620 · Universidad Diego Portales · 2026-2</span>
+                <span>Diapositiva 14 de 14</span>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Barra de controles inferior -->
+    <div class="controls-bar">
+        <div class="ctrl-group">
+            <button class="btn" id="btnPrev" onclick="prevSlide()">&larr; Anterior</button>
+            <span class="slide-counter" id="slideCounter">1 / 14</span>
+            <button class="btn" id="btnNext" onclick="nextSlide()">Siguiente &rarr;</button>
+        </div>
+        <div class="ctrl-group">
+            <button class="btn" onclick="openIndexModal()">Índice (G)</button>
+            <button class="btn" onclick="toggleFullscreen()">Pantalla Completa (F)</button>
+            <button class="btn" onclick="window.print()">Imprimir / PDF</button>
+        </div>
+    </div>
+
+    <!-- Modal de Zoom para Figuras -->
+    <div class="modal-overlay" id="zoomModal" onclick="closeZoom()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+                <strong id="zoomTitle" style="font-size: 14px; color: var(--cyan);"></strong>
+                <button class="btn" onclick="closeZoom()">Cerrar (Esc)</button>
+            </div>
+            <img id="zoomImg" src="" alt="Figura ampliada">
+        </div>
+    </div>
+
+    <!-- Modal de Índice de Diapositivas -->
+    <div class="modal-overlay" id="indexModal" onclick="closeIndexModal()">
+        <div class="modal-content" style="width: 100%; max-width: 1120px;" onclick="event.stopPropagation()">
+            <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+                <strong style="font-size: 15px; color: #ffffff;">Índice de Diapositivas</strong>
+                <button class="btn" onclick="closeIndexModal()">Cerrar (Esc)</button>
+            </div>
+            <div class="index-grid" id="indexGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        let currentIndex = 0;
+
+        const progressBar = document.getElementById('progressBar');
+        const slideCounter = document.getElementById('slideCounter');
+        const btnPrev = document.getElementById('btnPrev');
+        const btnNext = document.getElementById('btnNext');
+
+        function showSlide(index) {
+            if (index < 0 || index >= slides.length) return;
+            slides[currentIndex].classList.remove('active');
+            currentIndex = index;
+            slides[currentIndex].classList.add('active');
+            updateControls();
+        }
+
+        function nextSlide() {
+            if (currentIndex < slides.length - 1) showSlide(currentIndex + 1);
+        }
+
+        function prevSlide() {
+            if (currentIndex > 0) showSlide(currentIndex - 1);
+        }
+
+        function updateControls() {
+            const total = slides.length;
+            slideCounter.innerText = `${currentIndex + 1} / ${total}`;
+            progressBar.style.width = `${((currentIndex + 1) / total) * 100}%`;
+            btnPrev.disabled = currentIndex === 0;
+            btnNext.disabled = currentIndex === total - 1;
+        }
+
+        function openZoom(src, title) {
+            // Normalizar ruta relativa desde deliverables/presentacion.html
+            const relSrc = src.replace(/^deliverables\//, '');
+            document.getElementById('zoomImg').src = relSrc;
+            document.getElementById('zoomTitle').innerText = title;
+            document.getElementById('zoomModal').classList.add('open');
+        }
+
+        function closeZoom() {
+            document.getElementById('zoomModal').classList.remove('open');
+        }
+
+        function openIndexModal() {
+            const grid = document.getElementById('indexGrid');
+            grid.innerHTML = '';
+            slides.forEach((s, idx) => {
+                const item = document.createElement('div');
+                item.className = 'index-item' + (idx === currentIndex ? ' current' : '');
+                item.innerHTML = `
+                    <div class="mono" style="font-size: 11px; color: var(--cyan); margin-bottom: 4px;">Diapositiva ${idx + 1}</div>
+                    <div style="font-size: 13px; font-weight: 700; color: #fff;">${s.dataset.title || 'Sin título'}</div>
+                `;
+                item.onclick = () => {
+                    showSlide(idx);
+                    closeIndexModal();
+                };
+                grid.appendChild(item);
+            });
+            document.getElementById('indexModal').classList.add('open');
+        }
+
+        function closeIndexModal() {
+            document.getElementById('indexModal').classList.remove('open');
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeZoom();
+                closeIndexModal();
+                return;
+            }
+            if (document.getElementById('zoomModal').classList.contains('open') ||
+                document.getElementById('indexModal').classList.contains('open')) {
+                return;
+            }
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                prevSlide();
+            } else if (e.key.toLowerCase() === 'g') {
+                openIndexModal();
+            } else if (e.key.toLowerCase() === 'f') {
+                toggleFullscreen();
+            }
+        });
+
+        updateControls();
+    </script>
+</body>
+</html>
